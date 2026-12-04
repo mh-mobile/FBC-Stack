@@ -95,7 +95,7 @@ describe('Navigation', () => {
       failOnStatusCode: false,
     })
       .its('status')
-      .should('not.equal', 200)
+      .should('equal', 404)
   })
 })
 
