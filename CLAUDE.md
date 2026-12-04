@@ -15,8 +15,8 @@ FBC-Stack is a Next.js application that showcases services built by Fjord Boot C
 ## Common Development Commands
 
 ```bash
-npm run dev              # Start dev server with HTTPS (copies posts/*.md to public/posts first)
-npm run build            # Production build (prebuild copies posts/*.md to public/posts)
+npm run dev              # Start dev server with HTTPS (copies published posts/*.md to public/posts first)
+npm run build            # Production build (prebuild copies published posts/*.md to public/posts)
 npm run start            # Start production server
 npm run lint             # Run ESLint
 npm run format           # Format with Prettier
@@ -37,7 +37,7 @@ All content is file-based; there is no database.
 
 ### Build Process
 
-`predev`/`prebuild` copy `posts/*.md` into `public/posts/` (gitignored) so the markdown is also reachable client-side. No other generation steps run during build.
+`predev`/`prebuild` copy published (`published: true`) `posts/*.md` into `public/posts/` (gitignored; drafts are not copied) so the markdown is also reachable client-side. No other generation steps run during build.
 
 ### App Structure (App Router)
 

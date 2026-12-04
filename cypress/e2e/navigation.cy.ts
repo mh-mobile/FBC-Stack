@@ -84,6 +84,19 @@ describe('Navigation', () => {
     // こえだよりは Stimulus のみを記載している
     cy.get('a[href*="posts/koedayori"]').should('exist')
   })
+
+  it('should not serve unpublished post markdown', () => {
+    cy.request('http://localhost:3000/posts/fbc_stack.md')
+      .its('status')
+      .should('equal', 200)
+    // anopost は published: false
+    cy.request({
+      url: 'http://localhost:3000/posts/anopost.md',
+      failOnStatusCode: false,
+    })
+      .its('status')
+      .should('not.equal', 200)
+  })
 })
 
 export {}
