@@ -11,6 +11,7 @@ jobs:
       - name: Cypress run
         uses: cypress-io/github-action@v5
         with:
-          browser: chrome
+          # Cypress 15.18 + 現行 Chrome では、2本目の spec が "* is not a valid URL" で起動できない
+          browser: electron
           build: npm run build
           start: npm start

@@ -48,13 +48,21 @@ function resolveTechnology(name: string): ToolData | string {
 
   const counts = getToolUsageCounts()
   const candidates = tools
-    .filter((t) => key && namesOf(t).some((n) => normalize(n).includes(key)))
+    // "Next" → Next.js のような前方一致に加え、"Rails 7" → Rails のようにバージョン付きの名前も拾う（短すぎる名前は誤爆するので除く）
+    .filter(
+      (t) =>
+        key &&
+        namesOf(t).some((n) => {
+          const name = normalize(n)
+          return name.includes(key) || (name.length >= 3 && key.includes(name))
+        }),
+    )
     .sort((a, b) => (counts[b.toolID] || 0) - (counts[a.toolID] || 0))
     .slice(0, 5)
     .map((t) => t.toolName)
   return candidates.length > 0
     ? `Technology "${name}" not found. Did you mean: ${candidates.join(', ')}?`
-    : `Technology "${name}" is not registered in FBC Stack (no service uses it). Use list_technologies to see registered names.`
+    : `No technology matching "${name}" is registered in FBC Stack. Use list_technologies to see registered names.`
 }
 
 function technologyNames(post: PostData): string[] {
@@ -64,7 +72,7 @@ function technologyNames(post: PostData): string[] {
 
 const year = z.coerce.number().int().min(2000).max(2100)
 
-const handler = createMcpHandler(
+const mcpHandler = createMcpHandler(
   (server) => {
     server.registerTool(
       'search_services',
@@ -76,9 +84,9 @@ const handler = createMcpHandler(
           '`year`: year the service was registered. `query`: keywords matched in title, author, technology names and description; spaces = AND. ' +
           'Prefer `technologies` over `query` for technology filtering. To list every service using one technology, get_technology does it in one call.',
         inputSchema: z.object({
-          query: z.string().max(100).optional(),
-          technologies: z.array(z.string().min(1).max(50)).max(10).optional(),
-          year: year.optional(),
+          query: z.string().max(100).nullish(),
+          technologies: z.array(z.string().min(1).max(50)).max(10).nullish(),
+          year: year.nullish(),
           limit: z.coerce.number().int().min(1).max(50).default(20),
           offset: z.coerce.number().int().min(0).max(1000).default(0),
         }),
@@ -193,13 +201,14 @@ const handler = createMcpHandler(
           '(serviceCount, rate = % of that period\'s services, totalServices). Use for questions like "most used in 2024" and to find exact technology names. ' +
           '`query` filters by name/alias substring.',
         inputSchema: z.object({
-          year: year.optional(),
-          query: z.string().max(50).optional(),
+          year: year.nullish(),
+          query: z.string().max(50).nullish(),
           limit: z.coerce.number().int().min(1).max(100).default(30),
+          offset: z.coerce.number().int().min(0).max(1000).default(0),
         }),
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
-      async ({ year, query, limit }) => {
+      async ({ year, query, limit, offset }) => {
         const posts = getSortedPostsData().filter(
           ({ date }) => !year || date.startsWith(String(year)),
         )
@@ -228,7 +237,8 @@ const handler = createMcpHandler(
           year: year ?? null,
           totalServices: posts.length,
           total: technologies.length,
-          technologies: technologies.slice(0, limit),
+          offset,
+          technologies: technologies.slice(offset, offset + limit),
         })
       },
     )
@@ -288,5 +298,24 @@ const handler = createMcpHandler(
     maxSubscriptions: 0,
   },
 )
+
+// JSON-RPC バッチは1リクエストに最大100件の呼び出しを詰められ、Firewall のリクエスト数制限をすり抜けるので受け付けない
+// （2025-06-18 以降のクライアントはバッチを送らない）
+async function handler(request: Request) {
+  if (
+    request.method === 'POST' &&
+    (await request.clone().text()).trimStart().startsWith('[')
+  ) {
+    return Response.json(
+      {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32600, message: 'Batch requests are not supported' },
+      },
+      { status: 400 },
+    )
+  }
+  return mcpHandler(request)
+}
 
 export { handler as GET, handler as POST }
