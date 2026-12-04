@@ -14,9 +14,57 @@ FBC Stackは、FBC(Fjord Boot Camp)の卒業生が作成したサービスの技
 
 AIエージェントから、サービスや技術スタックを検索できるリモートMCPサーバを公開しています（読み取り専用・認証なし）。
 
+エンドポイント（Streamable HTTP）: `https://fbc-stack.vercel.app/api/mcp`
+
+## Claude Code
+
 ```
-$ claude mcp add --transport http fbc-stack https://fbc-stack.vercel.app/api/mcp
+$ claude mcp add -s user --transport http fbc-stack https://fbc-stack.vercel.app/api/mcp
 ```
+
+`-s user` を付けるとどのディレクトリからでも使えます（省略するとそのディレクトリだけ）。
+
+## Codex CLI
+
+```
+$ codex mcp add fbc-stack --url https://fbc-stack.vercel.app/api/mcp
+```
+
+## Gemini CLI
+
+```
+$ gemini mcp add --transport http fbc-stack https://fbc-stack.vercel.app/api/mcp
+```
+
+## VS Code（GitHub Copilot）
+
+```
+$ code --add-mcp '{"name":"fbc-stack","type":"http","url":"https://fbc-stack.vercel.app/api/mcp"}'
+```
+
+## Cursor
+
+`~/.cursor/mcp.json` に追加します。
+
+```json
+{
+  "mcpServers": {
+    "fbc-stack": { "url": "https://fbc-stack.vercel.app/api/mcp" }
+  }
+}
+```
+
+## Claude（Web・Desktop）
+
+設定 → コネクタ → カスタムコネクタを追加 で、URL に `https://fbc-stack.vercel.app/api/mcp` を入力します。
+
+## その他のクライアント
+
+リモートMCPサーバ（Streamable HTTP）に対応したクライアントなら、上記のURLを登録すれば使えます。
+
+登録後は「FBC StackでRailsとHotwireを使っているサービスを探して」のように話しかけると、AIエージェントがツールを呼び出します。
+
+## 提供ツール
 
 | ツール | 内容 |
 | --- | --- |
