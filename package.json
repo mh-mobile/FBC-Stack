@@ -1,7 +1,7 @@
 {
   "private": true,
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "predev": "node scripts/copy-published-posts.mjs",
