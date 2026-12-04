@@ -133,9 +133,9 @@ export function getStatsData() {
 }
 
 // toolID -> 採用サービス数（1サービス1回。構成要素だけを書いたサービスも親ツールに数える）
-export function getToolUsageCounts(): Record<string, number> {
+export function getToolUsageCounts(posts = getSortedPostsData()): Record<string, number> {
   const counts: Record<string, number> = {}
-  for (const post of getSortedPostsData()) {
+  for (const post of posts) {
     getPostToolIDs(post).forEach((toolID) => {
       counts[toolID] = (counts[toolID] || 0) + 1
     })
