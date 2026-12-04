@@ -6,7 +6,7 @@ code:
   - repository: "https://github.com/taka61/chiikoma"
     description: ""
 blog: https://piiizaki.hatenablog.com/entry/2022/04/06/120000
-webiste: 
+website: 
 published: true
 hasAudio: true
 stack:
