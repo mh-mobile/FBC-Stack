@@ -48,6 +48,7 @@ All content is file-based; there is no database.
 - `app/about`, `app/privacy`, `app/terms`, `app/not-found.tsx`
 - `app/sitemap.ts`, `app/robots.ts` — sitemap and robots.txt
 - `app/api/check-audio/route.ts` — HEAD-checks audio existence at `https://fbc-stack-storage.com/<postId>.m4a`
+- `app/api/mcp/route.ts` — public read-only remote MCP server (`mcp-handler`, Streamable HTTP, no auth) with `search_services` / `get_service` / `list_technologies` / `get_technology`. Reads posts/tools at runtime (traced into the function via `outputFileTracingIncludes` in `next.config.js`); looks up services only from published posts. Rate limiting is done in Vercel Firewall, not in code. Tested by `cypress/e2e/mcp.cy.ts`
 
 ### Data Loading (`app/lib/`)
 

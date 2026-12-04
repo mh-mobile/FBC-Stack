@@ -10,6 +10,21 @@ FBC Stackは、FBC(Fjord Boot Camp)の卒業生が作成したサービスの技
 サービスを構成するツール（技術要素）について紹介しています。
 
 
+# MCPサーバ
+
+AIエージェントから、サービスや技術スタックを検索できるリモートMCPサーバを公開しています（読み取り専用・認証なし）。
+
+```
+$ claude mcp add --transport http fbc-stack https://fbc-stack.vercel.app/api/mcp
+```
+
+| ツール | 内容 |
+| --- | --- |
+| `search_services` | キーワード・技術・登録年でサービスを検索 |
+| `get_service` | サービスの技術スタック・リポジトリ・似たサービス |
+| `list_technologies` | 技術の採用数ランキング（全期間・年別） |
+| `get_technology` | 技術の採用推移・よく併用される技術・採用サービス |
+
 
 # 技術スタック
 
